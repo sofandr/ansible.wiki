@@ -4,8 +4,11 @@
 Источник:
 
 https://hamsterden.ru/ansible-install-setup/
+
 https://hamsterden.ru/ansible-playbooks/#vvedenie 
+
 https://ansible-for-network-engineers.readthedocs.io/ru/latest/book/07_playbooks/handlers.html
+
 https://docs.ansible.com/ansible/latest/cli/ansible-playbook.htm
 
 
