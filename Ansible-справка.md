@@ -1,6 +1,61 @@
  Название продукта взято из научно-фантастической литературы: в романах американской писательницы _Урсулы Ле Гуин_ была такая штука, 
  как  **Ansible** — это устройство для оперативной космической связи.
 
+**Проверить соединение по ssh:**   
+
+````
+$ ansible --inventory-file ~/ansible/inventory -m ping change_password
+````
+
+Содержание файла:
+inventory
+
+````
+[change_password]
+
+TEST1 ansible_ssh_host=192.168.0.100 ansible_ssh_user=ansible
+TEST2 ansible_ssh_host=192.168.0.101 ansible_ssh_user=ansible
+
+````
+
+Проверять нужно, толку запускать скрипт, если нет соединения.
+
+Проверить на синтаксис:  
+````
+$ ansible-playbook --inventory-file ~/ansible/inventory --limit change_password ansible-playbooks/change_pass.yml --syntax-check
+````
+
+скрипт change_pass.yml:
+````
+---
+- name: Change password user
+  hosts: all
+  become: true
+  become_method: sudo
+  become_user: root
+
+  vars:
+       
+      user: name_user_vasya
+     
+  tasks:
+
+# Проверка на требование к ОС        
+    - name: Check OS 
+      fail: msg="Not a Red Hat based system!"
+      when: ( ansible_os_family != 'RedHat' ) and ( ansible_distribution_major_version|int < 7 )
+    
+    - name: Change password      
+      user:
+        name: "{{ user }}"
+#        group: ansible
+        password: "{{ 'password' | password_hash('sha512', 'DvkPdwdw+U1323Dsdm9muQ9pU') }}" 
+#        expires: -1  
+        # on_create - только при создании 
+        # always - всегда перезаписывать 
+        update_password: always
+````
+
 Источник:
 
 https://hamsterden.ru/ansible-install-setup/
